@@ -1,0 +1,5 @@
+const CACHE='mediacenter-shell-v13.3';
+const SHELL=['./','./index.html','./styles.css','./theme.css?v=13.3','./db.js','./app.js?v=13.3','./motion.js?v=13.3','./series-folders.js','./tmdb.js','./tmdb-auto.js','./title-logos.js?v=13.3','./manifest.webmanifest','./assets/logo.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/music-hero.svg','./assets/cinema-hero.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mediacenter-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin||e.request.headers.has('range'))return;if(e.request.mode==='navigate'){e.respondWith(caches.match('./index.html').then(c=>c||fetch(e.request)));return}e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));});
